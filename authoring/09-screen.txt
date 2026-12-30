@@ -1,0 +1,48 @@
+Window and display rows
+@@ Visible window positions :: H :: These seven short lines exactly fill the practice window. H, M and L refer to visible positions. In a large file those need not be the first, middle and last lines of the file. :: 20x7
+> alpha↵bravo↵charlie↵delta↵echo↵foxtrot↵golf
+4:1 H 1 :: Reach the high line of the window. :: Uppercase H addresses the top visible row. The fixture has zero scrolloff and no hidden folds.
+1 M 4:1 :: Reach the middle of the window. :: Seven visible text rows place the middle on delta. Status lines are not part of that count.
+4:1 L 7:1 :: Reach the low line of the window. :: Uppercase L seeks the bottom visible row. Lowercase l would move a single character right.
+4:1 2H 2:1 :: Reach the second line from the visible top. :: The top row counts as one. The second is bravo.
+4:1 2L 6:1 :: Reach the second line from the visible bottom. :: The bottom counts as one. Move up one from golf to reach foxtrot.
+
+@@ Down a row or down a line :: gj :: This window has twelve text columns. A continued row has the same buffer line number. The display-row prefix is lowercase g. :: 12x5
+> abcdefghijklmnopqrstuvwx↵ABCDEFGHIJKL
+3 gj 15 :: Go down one display row from c. :: One row contains twelve characters. The same screen column on the continuation is o, still on line one.
+3 j 2:3 :: Go down one actual buffer line from c. :: The entire wrapped first line is one logical line. Plain j reaches uppercase C.
+15 gk 3 :: Go up one display row from o. :: The target remains on the first logical line, twelve positions earlier.
+2:3 gk 15 :: Move up one visible row from uppercase C. :: The nearest screen row above is the continuation of the first line. Its third character is o.
+2:3 k 3 :: Move up one logical line from uppercase C. :: Plain k preserves the buffer column here and reaches lowercase c, above the continuation row.
+
+@@ Edges of a wrapped row :: g0 :: Each numbered line can occupy several screen rows. With a twelve-column window, the continuation begins at buffer column thirteen. :: 12x5
+> abcdefghijkl··north·····tail
+18 g0 13 :: Go to the start of the current display row. :: Lowercase g changes the unit from the whole line to its visible segment. The landing is a space.
+18 g^ 15 :: Go to the first nonblank on this display row. :: The continuation begins with two blanks. The motion skips them and reaches n.
+18 g$ 24 :: Reach the final character of this display row. :: The twelve-column row ends with a blank. The letters of tail occupy a third row.
+18 0 1 :: Go to the actual line start with a digit. :: Without g, zero crosses the screen wrap and reaches a.
+18 $ 28 :: Reach the physical end of the logical line. :: The entire continuation and final tail belong to the same buffer line. The final l is column twenty-eight.
+
+@@ Middle of text or screen :: gM :: A small m uses half the screen width. A capital M uses the length of the buffer line. This window has twenty text columns. :: 20x5
+> 1234567890abcdef↵short
+1 gm 11 :: Move halfway across the screen width. :: Start at the row's left edge and move ten columns right. The destination is the a after ten digits.
+1 gM 9 :: Seek the midpoint of the text rather than the screen. :: Sixteen characters put the midpoint eight cells from the start, on digit nine.
+1 25gM 5 :: Reach the quarter point of this line's text. :: A count before gM is a percentage. Four cells from the start gives column five.
+1 75gM 13 :: Seek three quarters of the way along this line. :: Twelve cells from the start lands on c. This is a line percentage, independent of the number of file lines.
+2:1 gm 2:5 :: Request half a screen width on the short line. :: The requested column is past the available text. The cursor stops on t instead.
+
+@@ Counting display rows :: g$ :: Prefix a whole display motion with its count. Three twelve-column rows here belong to just one logical line. :: 12x6
+> abcdefghijklmnopqrstuvwxABCDEFGHIJKL↵123456789012
+2 2gj 26 :: Travel two wrapped rows downward with a count. :: From b, one row down is n and two rows down is B.
+26 2gk 2 :: Travel two wrapped rows upward with a count. :: Keep the screen column while crossing two continuation boundaries. The line number is unchanged.
+2 2g$ 24 :: Reach the end of the second display row, counting this one. :: Count two includes the starting row. The second row ends on x in column twenty-four.
+2 3g$ 36 :: Reach the third displayed row's end with a counted display motion. :: The third row ends at the physical line ending. The last character is L.
+2 2$ 2:12 :: Use a counted physical end motion to reach the end of the next buffer line. :: Without g, the count refers to buffer lines. All three rows of the first line count as only one line.
+
+@@ Comparing two kinds of height :: gk :: The middle buffer line fills two rows. A count for j or k counts buffer lines, while gj or gk counts displayed rows. :: 12x6
+> FIRST↵abcdefghijklmnopqrstuvwx↵THIRD
+2 2j 3:2 :: Descend two buffer lines from I. :: The long middle line counts once. The stop is H on the third line.
+2 2gj 2:14 :: Descend two screen rows from I. :: The first row down begins with a. The second begins with m, so column two on it is n.
+3:2 2gk 2:2 :: Climb two screen rows from H. :: First cross the continuation; a second row brings you to b near the beginning of the long line.
+3:2 2k 2 :: Climb two buffer lines from H. :: Both rows of the long line belong to a single buffer line. The second step therefore reaches FIRST.
+2:17 g0~gk 2:1 :: Seek this screen row's start and climb one display row. :: The row starts at m in buffer column thirteen. Going up one screen row then reaches a.

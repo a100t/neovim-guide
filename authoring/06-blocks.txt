@@ -1,0 +1,48 @@
+Sentences, paragraphs and sections
+@@ Sentence starts :: sentence :: The parentheses travel between sentence starts. In these examples a period, question mark or exclamation mark followed by a blank ends the preceding sentence.
+> One. Two? Yes! Last.
+1 ) 6 :: Go to the next sentence start. :: The period after One is followed by a space. The next sentence starts on T.
+1 2) 11 :: Go forward two sentence starts. :: The first stop is Two and the next is Yes. The punctuation itself is not the landing.
+18 ( 16 :: Move back to the start of this sentence. :: From inside Last, the first earlier sentence start is its own L.
+16 ( 11 :: Step back a sentence when already at a start. :: Starting exactly on L excludes this boundary. The previous start is Y.
+16 2( 6 :: Move back two sentence starts. :: Y is the first earlier start. T is the second.
+
+@@ What ends a sentence? :: sentence :: A period inside a name is insufficient on its own. Closing punctuation may follow a sentence terminator before the separating blank.
+> v1.2 works. "Go!" Stop.↵Next line. End.
+1 ) 13 :: Seek a sentence start after the version number. :: No blank follows the first period, so v1.2 stays together. The next start is the opening quote.
+13 ) 19 :: Cross the quoted exclamation to the next sentence. :: A closing double quote is allowed between the exclamation mark and the blank. The stop is S.
+19 ) 2:1 :: Find the next sentence across the newline. :: A terminator at the end of a line also qualifies. Next begins the following sentence.
+2:1 ) 2:12 :: Find the last sentence start from Next. :: The space between Next and line is not enough. The period after line supplies the break.
+2:12 2( 19 :: Return two sentence starts from End. :: Visit Next first and then Stop. The buffer line boundary counts only as part of the surrounding sentence rule.
+
+@@ Paragraph boundaries :: paragraph :: Braces move to paragraph boundaries. A separating empty line is itself a destination. The first nonblank after it is another move.
+> red↵blue↵↵green↵amber↵↵violet
+1 } 3:1 :: Find the first forward paragraph boundary. :: The break is line three. The cursor has not yet reached green.
+1 2} 6:1 :: Count two forward paragraph boundaries. :: The empty separators are lines three and six.
+5:4 { 3:1 :: Move backward to the previous paragraph boundary. :: From the middle of amber, go back past green to the empty third line.
+6:1 { 3:1 :: Go back a paragraph starting on a separator. :: The current empty line is not counted as a new destination. The earlier separator wins.
+1 }~+ 4:1 :: Go to the next paragraph boundary and descend to first text. :: The brace reaches the separator. Plus moves down one and seeks the first nonblank on green.
+
+@@ Empty versus whitespace :: paragraph :: Plain paragraph motion distinguishes a line with zero characters from a line containing spaces. The visible dots here stand for literal spaces.
+> start↵···↵text↵↵··next↵↵end
+1 } 4:1 :: Move ahead to the first paragraph break. :: The second line contains three spaces. The first empty separator is line four.
+3:2 { 1 :: Seek the preceding paragraph boundary from text. :: The whitespace-only row is not an empty separator. Motion reaches the beginning of the buffer.
+4:1 + 5:3 :: Step from the break to the first nonblank below. :: The next line is indented. Plus reaches n in column three.
+1 }~w 5:3 :: Find the break, then take a small-word start. :: From the empty fourth line, w reaches the next keyword run, skipping the indentation.
+7:2 2{ 4:1 :: Count two previous paragraph boundaries from end. :: Line six is the first break. The next earlier one is line four.
+
+@@ Section starts :: section :: The double brackets use section boundaries. Here only opening braces in column one introduce sections. An indented opening brace is not a section start.
+> top↵{↵··{↵··}↵}↵{↵body↵}↵tail
+1 ]] 2:1 :: Find the next section opener. :: The opening brace at the left edge of line two is the first section.
+2:1 ]] 6:1 :: Go to the next section start from the first opener. :: The indented brace on line three is skipped, as is the left-edge closing brace on line five.
+1 2]] 6:1 :: Count two section starts forward. :: The two qualifying openers are at two and six.
+9:1 [[ 6:1 :: Go back to the closest earlier section opener. :: Backward section-start motion ignores the closing brace on line eight.
+9:1 2[[ 2:1 :: Go back across two opening sections. :: The count belongs before the pair of brackets. Line two is the second earlier opening brace.
+
+@@ Section ends :: object-motions :: For mixed bracket motions the first key chooses direction and the opposite second key chooses a section end. Only closing braces in the first column qualify here.
+> top↵{↵··{↵··}↵}↵{↵body↵}↵tail
+1 ][ 5:1 :: Find the next section end. :: The closer on line four is indented, so the first left-edge closer is on line five.
+5:1 ][ 8:1 :: From one closing section find the next. :: Line six opens another section. The closing boundary is line eight.
+1 2][ 8:1 :: Go forward two section ends. :: Both column-one closers count. The second lies immediately before tail.
+9:1 [] 8:1 :: Move backward to the closest section end. :: The opening square bracket gives backward direction. The closing square bracket asks for an end boundary.
+9:1 2[] 5:1 :: Move backward across two section ends. :: The second previous closing brace is above the second section's opener.

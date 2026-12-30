@@ -1,0 +1,48 @@
+Precision and special cases
+@@ Bytes or display columns :: go :: A count before go addresses a one-based byte position in the buffer. A count before the bar addresses a screen column on the current line. All characters on the first line here are single-byte ASCII.
+> abcdefghij↵ABCDEFGHIJ
+2:4 go 1 :: Reach byte one with the uncounted byte motion. :: A bare go defaults to the first byte. Both letters are lowercase.
+2:4 6go 6 :: Address the sixth byte from the buffer start. :: The first line begins at byte one, so byte six contains lowercase f.
+2:4 6| 2:6 :: Address screen column six on this line. :: The current buffer line stays fixed. Its sixth character is uppercase F.
+2:9 10go 10 :: Seek the tenth byte of this buffer. :: This reaches the final j of the first line. Beyond that point the file's line-ending representation matters.
+2:9 10| 2:10 :: Address column ten on the current line. :: A vertical bar uses display columns. This plain ASCII sample needs no adjustment for tabs or wide characters.
+
+@@ Declaration lookup :: gd :: These motions use Neovim's built-in text heuristics, without an attached language server. A bare name in a function can match a local declaration before the global one.
+> int size;↵↵int run(void)↵{↵··int size;↵··return size;↵}
+6:10 gd 5:7 :: Seek the apparent local declaration of size. :: The empty line before the function helps delimit the local search. Without that blank this example can reach line one. This is a text heuristic.
+6:10 gD 5 :: Seek the first file-wide declaration of size. :: Capital D starts the search at the beginning of this file. The first size is on line one.
+6:10 # 5:7 :: Search backward for the previous whole size using one key. :: This arrives at the same occurrence as the local heuristic, but does so by matching a word rather than finding a declaration.
+6:10 2# 5 :: Count two earlier whole occurrences of the current word. :: The first hit lies in the function, and the second lies above it. This counted search needs no syntax analysis.
+6:10 gd~^ 5:3 :: Seek the local declaration and then its first nonblank. :: The lookup positions you at the identifier. The caret goes back to the type name int on that line.
+
+@@ Repeated delimiters :: , :: Change only how a character search is repeated. In particular, a counted repeat of a till can handle the adjacent delimiter differently from two separate repeats.
+> aa,bb,cc,dd
+1 t,⇒2; 5 :: Issue a single repeat with a count of two after the prepared till. :: On the tested build the adjacent comma is included in the counted scan. The second comma is at six and the landing is at five.
+1 t,⇒;~; 8 :: Instead press the forward repeat key twice separately. :: Each single repeat skips the delimiter immediately ahead. The landings are five and eight.
+1 f,⇒2; 9 :: Count two repeats after a direct forward find. :: The initial direct find is on the comma itself. The next two matches are at six and nine.
+1 f,⇒;~; 9 :: Repeat the direct find twice as separate commands. :: Here the separate repeats agree with the counted form. No adjacent till offset is involved.
+1 3f,⇒, 6 :: From the third match reverse the direct find once. :: The comma key is now a repeat command rather than a character argument. It returns to the middle comma.
+
+@@ Four kinds of start :: 0 :: Pick the unit before picking the key. A physical line, a word, a WORD and the first text on the line can all have different starts.
+> ··set user.name = on
+14 0 1 :: Go to the physical beginning with one digit. :: The first space is a legal Normal-mode position.
+14 ^ 3 :: Reach the first nonblank using a caret. :: Indentation is skipped. The initial s is at three.
+14 b 12 :: Back up to the start of the current small word. :: The dot is a boundary, so the target is n in name.
+14 B 7 :: Back up to the start of this WORD. :: With punctuation included, the current nonblank run is user.name and begins at u.
+14 2b 11 :: Take two small-word starts backward. :: The stops are n and then the dot. A count of two is not equivalent to B here.
+
+@@ Four kinds of end :: e :: The next keyword end, the next WORD end, the last text and the physical edge can all be distinct.
+> read(file) now··
+1 e 4 :: Seek the next small-word end. :: The opening parenthesis interrupts the keyword run after d.
+1 E 10 :: Seek the end of the current WORD. :: The closing parenthesis is part of the nonblank run. The following space ends it.
+1 g_ 14 :: Seek the last nonblank character of the line. :: The word now ends on w, two spaces before the physical edge.
+1 $ 16 :: Seek the physical line end. :: The final two spaces are real characters in the buffer. Dollar reaches the second of them.
+1 t) 9 :: Stop immediately before the closing parenthesis using a till. :: This reaches the e of file. A direct find for the same delimiter would land on the parenthesis.
+
+@@ Same letter, different prefix :: g :: Read the complete command. Adding g can change the unit or the requested edge. Uppercase G is itself a complete file motion.
+> ··ab.cd tail↵··ef.gh more↵··ij.kl last
+2:7 gE 1:12 :: Return to the previous WORD end. :: The preceding whitespace-delimited run is tail on the first line. Its final character is l.
+2:7 ge 2:5 :: Return to the preceding small-word end. :: The dot just before gh forms its own word. The motion stays on line two.
+2:7 gg 7 :: Reach the top with the two lowercase letters. :: The preferred column is seven. On the first line that is d in cd.
+2:7 G 3:7 :: Reach the bottom with a single uppercase letter. :: The same column now points to l in kl on the last line.
+2:7 g_ 2:12 :: Finish the text of this line with the g-prefixed last-nonblank motion. :: The cursor goes to e at the end of more. No line jump occurs.

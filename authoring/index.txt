@@ -1,0 +1,54 @@
+Characters and lines
+h l :: 1 :: Step left or right
+j k :: 7 :: Change buffer lines, keep a column
+0 ^ :: 3 :: First character or first text
+$ g_ :: 4 :: End of line or last text
+N| :: 5 :: Address a display column
+<Space> <BS> :: 6 :: Cross a line boundary
++ - _ :: 8 :: Go to first text on a relative line
+gg G NG :: 10 :: Top, bottom or a line number
+N% :: 11 :: Percentage through the file
+Ngo :: 55 :: Address a buffer byte
+
+Words and targets
+w W :: 14 :: Next small word or WORD
+b B :: 15 :: Back to the start
+e E :: 59 :: Forward to the end
+ge gE :: 15 :: Back to the end
+fX FX :: 19 :: Find character X on this line
+tX TX :: 20 :: Stop beside X
+; , :: 21 :: Repeat a find or reverse it
+/text<CR> :: 25 :: Find a pattern forward
+?text<CR> :: 25 :: Find a pattern backward
+n N :: 26 :: Repeat a pattern or reverse it
+* # :: 27 :: Search a whole word
+g* g# :: 27 :: Allow an embedded match
+/text/e<CR> :: 29 :: Search to the end of a match
+
+Structure and marks
+( ) :: 31 :: Sentence starts
+{ } :: 33 :: Paragraph boundaries
+[[ ]] :: 35 :: Section starts
+[] ][ :: 36 :: Section ends
+% :: 37 :: Matching delimiter
+[( ]) :: 38 :: Enclosing parentheses
+[{ ]} :: 39 :: Enclosing braces
+[* ]* [/ ]/ :: 41 :: C-style comment edges
+[# ]# :: 42 :: Conditional directives
+'a `a :: 43 :: Marked line or exact character
+'' `` :: 44 :: Location before a jump
+[' ]' [` ]` :: 46 :: Closest marked line or position
+g'a g`a :: 47 :: Visit a mark without adding a jump
+gd gD :: 56 :: Built-in declaration heuristics
+
+Screen and counts
+H M L :: 49 :: High, middle and low visible lines
+NH NL :: 49 :: Count from a window edge
+gj gk :: 50 :: Change display rows
+g0 g^ :: 51 :: Left edge of a display row
+g$ :: 53 :: Right edge of a display row
+gm :: 52 :: Half a window width from the left
+gM NgM :: 52 :: Midpoint or percentage of text
+N$ Ng_ :: 4 :: End on a later physical line
+N_ :: 8 :: Include this line in the count
+N; :: 57 :: Count repeats of a character search

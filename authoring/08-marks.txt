@@ -1,0 +1,48 @@
+Marks and remembered positions
+@@ Exact mark or marked line :: 'a :: The exercise places a lowercase mark in advance. To set a yourself, press ma at the desired character. Only the return motion is tested.
+> first↵···blue bird↵last
+1@a:2:9 `a 2:9 :: Reach the exact character stored in local mark a. :: Press backtick, then a. The marked position is the b of bird, well beyond the indentation.
+1@a:2:9 'a 2:4 :: Reach the first nonblank on the line carrying mark a. :: Apostrophe chooses the line, then finds its first text. Here that is the b of blue.
+3:3@b:2:7 `b 2:7 :: Return upward to mark b's exact character. :: Local mark names are literal second keys. The saved column is seven, on the e of blue.
+3:3@b:2:7 'b 2:4 :: Go to mark b's line without using its stored column. :: A different mark on the same line gives the same linewise landing. Its saved column does not matter to apostrophe.
+1@a:2:9 `a~e 2:12 :: Return exactly to a, then finish its small word. :: Backtick reaches bird directly. The next word end is d. A linewise return would have sent the word motion to the end of blue.
+
+@@ Before the last jump :: `` :: The previous-context mark records where a jump began. A line return uses two apostrophes. An exact return uses two backticks.
+> ···alpha one↵··beta two↵gamma three↵delta four
+1:7 G⇒`` 7 :: Undo the position change of the prepared jump exactly. :: G began at column seven. The two backticks restore that column as well as the first line.
+1:7 G⇒'' 4 :: Return to the first text on the line before the jump. :: The saved line starts with three blanks. Two apostrophes land on a, regardless of the old column.
+4:8 gg⇒`` 4:8 :: Return to the exact origin of the top jump. :: The saved position is the second letter of four. The direction of the original jump makes no difference.
+4:8 gg⇒'' 4:1 :: Return to the previous line's first nonblank after the jump to the top. :: The return is to line four, not one line below the current line. Its first text is d.
+1:7 G⇒``~`` 4:7 :: Toggle the exact jump position twice. :: Returning by backtick itself records a jump. The second exact return takes you back to the landing of G.
+
+@@ Search and return :: jump-motions :: A pattern search records a jump origin. A single-character find stays on one line and does not replace that saved origin.
+> ··one item↵··two items↵··three items
+1:5 /three<CR>⇒`` 5 :: Return exactly to the position before the prepared search. :: The search left line one at its e and arrived on line three. Exact return restores the e.
+1:5 /three<CR>⇒'' 3 :: Return linewise after searching for three. :: The saved line is still one, but apostrophe seeks its initial o.
+3:8 ?one<CR>⇒`` 3:8 :: Go back to the stored origin of the backward search. :: The earlier command traveled up. The remembered position is the space following three.
+1:5 /three<CR>⇒fi~`` 5 :: Find i to the right, then return to the exact pre-search position. :: The local find reaches items. It leaves the previous-context mark from the pattern search available.
+1:5 /three<CR>⇒k~'' 3 :: Go up one buffer line, then return linewise to the pre-search location. :: A simple vertical step does not count as a new jump. The double apostrophe still addresses line one.
+
+@@ Nearest local mark :: mark-motions :: Square brackets can select the nearest earlier or later lowercase mark. The second key chooses exact character or first nonblank. Each example has just one local mark.
+> head↵··left side↵middle↵··right side↵tail
+3:2@a:2:8 [` 2:8 :: Reach the closest earlier mark precisely, without typing its name. :: Left bracket seeks backward. A backtick requests the saved column at the s of side.
+3:2@a:2:8 [' 2:3 :: Seek the closest earlier marked line's first text. :: Keep the backward bracket but follow it with an apostrophe. The stored column eight gives way to column three.
+3:2@b:4:9 ]` 4:9 :: Reach the closest later local mark exactly. :: The right bracket seeks forward. Backtick lands on the marked s of side.
+3:2@b:4:9 ]' 4:3 :: Seek the next marked line and its first nonblank. :: The next line with a mark begins its text at r, before the stored character.
+1@c:4:9 ]`~b 4:3 :: Seek the next exact mark, then move back one small-word start. :: Arriving at the beginning of side makes the next backward word start the r of right.
+
+@@ Keeping the jump history :: g`a :: Add g before a mark motion to avoid adding that move to the jump list within this buffer. The landing itself is unchanged.
+> start↵··red blue↵middle↵··gold white
+1@a:2:7 g`a 2:7 :: Reach a exactly using the history-preserving prefix. :: The g prefix controls the jump history. The backtick retains the marked column on blue.
+1@a:2:7 g'a 2:3 :: Reach the first text of a's line with the same prefix. :: The apostrophe selects r in red, even though a is marked on blue.
+4:3@b:2:8 g`b 2:8 :: Visit the precise earlier mark b without adding a jump. :: The saved column lies inside blue. A preceding g leaves the arrival character intact.
+2:7@c:4:8 g'c 4:3 :: Reach the line of c without adding a jump and take its first nonblank. :: The line's initial word is gold. The c mark itself is on white.
+1@a:4:8 g`a~$ 4:12 :: Use the prefixed exact return to a, then seek the physical end. :: The first motion positions you at white. The last motion takes you to its final e.
+
+@@ From a saved position :: mark :: A mark can anchor a short route. Read the initial mark position carefully before choosing an exact or a linewise motion.
+> alpha↵··name: id=42;↵omega
+1@a:2:9 `a~f= 2:11 :: Return exactly to a, then find the equals sign forward. :: The position is the i of id. A local find crosses d and lands on the separator.
+1@a:2:9 `a~t; 2:13 :: Return exactly to a, then stop just before the semicolon. :: The till target is the terminator. The landing is the last digit of 42.
+3:4@a:2:12 'a~e 2:6 :: Return linewise to a, then finish the first small word. :: The saved column is ignored. First text is n, so the end motion finishes name.
+3:4@a:2:12 `a~e 2:13 :: Return precisely to a, then finish its small word. :: The saved column lies on 4. The next small-word end is 2, before the semicolon.
+1@b:2:14 `b~F: 2:7 :: Go exactly to b, then find the preceding colon. :: The semicolon is the saved position. The uppercase find scans left across the field to the colon.

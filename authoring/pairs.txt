@@ -1,0 +1,36 @@
+03.1 03.2 :: First column or first text
+04.1 04.2 :: Padding at the right edge
+04.3 04.4 :: Counting a later end
+05.2 05.3 :: Two absolute targets
+07.3 07.4 :: Keep or reset the column
+08.3 08.4 :: Count away or count from here
+09.1 09.2 :: End preference or column four
+12.3 12.4 :: Preserve or reset indentation
+13.1 13.2 :: Beginning or ending
+14.1 14.2 :: Word or WORD
+14.3 14.4 :: Two different ends
+15.1 15.2 :: Back to b or all the way to a
+15.3 15.4 :: Previous ends
+16.2 16.4 :: A hyphen changes the unit
+18.1 18.2 :: Empty lines are stops
+19.1 19.2 :: On or before the comma
+19.3 19.4 :: On or after the comma
+20.1 20.2 :: Counting forward finds
+20.3 20.4 :: Counting backward finds
+26.1 26.2 :: Repeat or reverse a search
+27.1 27.4 :: Whole name or substring
+28.1 28.2 :: Wildcard or literal period
+29.1 29.2 :: End or just past it
+31.1 31.2 :: One sentence or two
+38.1 38.3 :: Inner or outer opener
+39.1 39.2 :: Opening or closing brace
+40.1 40.2 :: Matching or percentage
+43.1 43.2 :: Exact mark or marked line
+44.1 44.2 :: Exact return or initial text
+50.1 50.2 :: Display row or buffer line
+51.1 51.2 :: Indented continuation
+52.1 52.2 :: Middle of screen or text
+54.1 54.2 :: Two kinds of height
+55.2 55.3 :: Buffer byte or screen column
+56.1 56.2 :: Local or file-wide lookup
+57.1 57.2 :: Counted till repeat or two singles

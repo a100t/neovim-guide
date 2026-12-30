@@ -1,0 +1,48 @@
+Word units and punctuation
+@@ Starts and ends :: word-motions :: Small words include keyword runs and separate punctuation runs. Uppercase WORD motions treat a whole nonblank run as one unit.
+> one two three four
+1 w 5 :: Go to the next small-word start. :: From o, leave one, cross the space and stop on the t of two.
+1 e 3 :: Go to the next small-word end. :: The current word's end lies ahead. The destination is the e of one.
+7 b 5 :: Go back to a small-word start. :: Inside two, the closest earlier start is t in the same word.
+7 ge 3 :: Reach the previous small-word end. :: Leave the current word and find the end of one. The g prefix changes which edge you seek.
+1 3w 15 :: Visit the third following small-word start. :: The successive starts are two, three and four. The initial word is not counted as a destination.
+
+@@ Punctuation splits words :: WORD :: A dot is its own small word between two groups of letters. A capital motion treats the dotted name as one WORD.
+> user.name next
+1 w 5 :: Reach the next small-word start. :: The dot starts a punctuation run at column five. It counts as a word boundary.
+1 W 11 :: Reach the next whitespace-delimited start. :: The dot stays inside user.name. Only the blank after name separates the next WORD.
+1 e 4 :: Finish the first small word. :: Stop on r, before the dot.
+1 E 9 :: Finish the first WORD. :: Keep going through the dot and stop on the final e of name.
+1 2w 6 :: Take two small-word starts in one counted motion. :: First visit the dot and then the n immediately to its right. A single capital W would pass both.
+
+@@ Backward edges :: ge :: The backward end motions are ge and gE. The case of the second letter selects word or WORD.
+> ref a.b/c tail
+8 b 7 :: Back up to a small-word start. :: The cursor is on the slash. The nearest earlier small word starts at b.
+8 B 5 :: Reach the start of this nonblank run. :: Uppercase B passes the internal punctuation. The entire run begins at a.
+9 ge 8 :: Move to the previous small-word end. :: The slash is a one-character punctuation run. Its start and end coincide.
+9 gE 3 :: Move to the previous WORD end. :: The whole run a.b/c is the current WORD. The preceding one ends on f in ref.
+11 2ge 8 :: Count back two small-word ends. :: The first end is c. The second is the slash just before it.
+
+@@ Identifier boundaries :: 'iskeyword' :: Under the stock keyword option, ASCII letters, digits and underscore belong together. A hyphen divides small words.
+> id_42-tag v2
+1 e 5 :: Finish the first small word. :: The underscore and digits belong to the same keyword run as id. Its final character is 2.
+1 w 6 :: Reach the punctuation that starts the next small word. :: The hyphen is outside the keyword set. It starts its own run.
+1 2w 7 :: Skip two small-word boundaries from i. :: The stops are the hyphen and then t at the start of tag.
+1 W 11 :: Move to the next WORD start. :: The hyphen does not interrupt the nonblank run. The next WORD begins with v.
+9 B 1 :: Return to the start of the entire first WORD. :: From g, uppercase B crosses both the hyphen and underscore to reach i.
+
+@@ A punctuation run :: word :: Adjacent punctuation characters form one small word. Count runs rather than individual symbols.
+> a->b::c += d
+1 w 2 :: Seek the next small-word start from a. :: The two characters of the arrow form one punctuation run starting at the hyphen.
+2 e 3 :: Finish the arrow as a small word. :: The greater-than sign is its last character. The following b begins a keyword run.
+1 2w 4 :: Count two small-word starts from a. :: The first lands on the arrow. The next lands on b without a separate stop at the greater-than sign.
+4 2e 7 :: Count two following small-word ends from b. :: The two colons share one run ending at column six. The next end is c.
+1 2W 12 :: Move forward two WORD starts from a. :: The spaces separate three runs: the expression, the assignment operator and d.
+
+@@ Crossing empty lines :: word :: An empty line counts as a word stop for w and b. The forward end motions skip it.
+> red↵↵··blue sky
+1 w 2:1 :: Take the next small-word start from r. :: The empty second line is a stop. Its only cursor position is shown as column one.
+1 2w 3:3 :: Count two small-word starts from red. :: First visit the empty line, then skip the indentation to b.
+3 e 3:6 :: From the end of red, seek the next small-word end. :: The empty line supplies no end for e. The next endpoint is the e of blue.
+3:3 b 2:1 :: From the start of blue go back one small-word start. :: The empty line is a backward stop too.
+3:3 2b 1 :: Go back two small-word starts from blue. :: Cross the empty line and reach the beginning of red.

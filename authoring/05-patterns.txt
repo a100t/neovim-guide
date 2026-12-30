@@ -1,0 +1,48 @@
+Searching the buffer
+@@ Literal searches :: / :: Slash searches forward. Question mark searches backward. Finish either pattern with Enter, written <CR> here.
+> red blue red↵blue red blue↵red blue
+1 /red<CR> 10 :: Search forward for red from its first letter. :: A search starts beyond the cursor. It finds the next r on the same line and lands at the start of the match.
+1 2/red<CR> 2:6 :: Search forward for the second later red with a leading count. :: The first hit is on line one. The second is on line two, after blue and a space.
+3:1 ?red<CR> 2:6 :: Search backward for red. :: The match under the starting cursor is skipped. The earlier occurrence is on line two.
+1 ?red<CR> 3:1 :: Search backward from the first red. :: With wrapscan on, the search crosses the start of the buffer and finds the final red.
+3:5 /blue<CR> 5 :: Search forward for blue from the last blue. :: After the bottom the search wraps to the first matching word. It does not stop just because the current line ended.
+
+@@ Repeat a pattern :: n :: Lowercase n follows the most recent search direction. Uppercase N goes against that direction. Neither key asks for Enter.
+> aa x aa x aa x aa
+1 /aa<CR>⇒n 11 :: Continue the prepared forward search with one key. :: The prepared hit starts at six. The next match begins at eleven.
+1 /aa<CR>⇒N 1 :: Reverse the prepared forward search once. :: The previous match begins at one. Uppercase N temporarily reverses the original search.
+16 ?aa<CR>⇒n 6 :: Repeat a backward search in its original direction. :: The setup found eleven. A same-direction repeat moves further left to six.
+16 ?aa<CR>⇒N 16 :: Reverse the prepared backward search. :: Now the opposite direction is rightward. The last match starts at sixteen.
+1 /aa<CR>⇒2n 16 :: Advance two more matches with a counted repeat. :: From six, the two matching starts are eleven and sixteen. The intervening x characters do not count.
+
+@@ Search the current word :: star :: Star and hash take their pattern from the word under the cursor. For a keyword run they require whole-word boundaries.
+> cat catalog cat↵copycat cat cat
+1 * 13 :: Find the next whole occurrence of the current word. :: The cat at the beginning of catalog lacks a right boundary. The standalone cat at thirteen qualifies.
+2:13 # 2:9 :: Find the previous whole occurrence of the current word. :: From the last cat, the nearest earlier standalone occurrence starts at column nine.
+1 2* 2:9 :: Find the second later whole occurrence. :: Neither catalog nor copycat counts. Only the two separate matches advance the count.
+1 g* 5 :: Search forward using the current word without requiring boundaries. :: The g prefix permits an embedded match. The first three letters of catalog are enough.
+2:9 g# 2:5 :: Search backward without requiring a left word boundary. :: The embedded cat at the end of copycat now counts. Its c is the fifth character.
+
+@@ Pattern or punctuation :: /magic :: A slash starts a pattern search. A dot normally matches one character. Escape the dot when you mean a literal period.
+> x a-b a.b a/b
+1 /a.b<CR> 3 :: Search for a, any single character, then b. :: The hyphen satisfies the wildcard. This hit appears before the literal dot.
+1 /a\.b<CR> 7 :: Match a literal dot between a and b using a backslash. :: The escaped period no longer stands for any character. The first eligible a is at seven.
+1 /a\/b<CR> 11 :: Search for a slash between a and b, escaping the delimiter. :: The escaped slash belongs to the pattern. The match begins at eleven rather than on the slash itself.
+1 f. 8 :: Use a two-key find to land directly on the period. :: A one-character find does not parse a regular expression. The dot is literal here.
+1 /\Va.b<CR> 7 :: Search for a.b using the very-nomagic prefix. :: After backslash and capital V, the period is ordinary text. The match still lands on a.
+
+@@ Search offsets :: search-offset :: A second search delimiter closes the pattern. An end offset counts from the last matched character; a line offset changes the target line.
+> x red fox↵·blue cat↵·red hen
+1 /red/e<CR> 5 :: Search forward for red and land on its end. :: The match begins on r but the end offset chooses d. The e follows the closing slash.
+1 /red/e+1<CR> 6 :: Land one character after the end of red. :: The first position after d is the intervening space, not the f of fox.
+1 /red/s+1<CR> 4 :: Offset one character from the match start with s. :: Start at r and advance once to e. Both plus sign and distance belong to the offset.
+1 /red/+1<CR> 2:1 :: Use a line offset of plus one after red. :: Without s or e, this offset counts lines. The target is the next line at its beginning.
+3:8 ?red?e<CR> 3:4 :: Search backward for red and land on its end. :: The closing delimiter matches the opening question mark. End still refers to d, regardless of search direction.
+
+@@ Search boundaries :: /\< :: Search patterns can restrict the start, the end or both edges of a keyword. Blank lines also have a start and an end.
+> go gone↵ago go↵↵go
+1 /go<CR> 4 :: Find the next literal go with a slash search. :: No boundary was requested. The first two letters of gone match.
+1 /\<go\><CR> 2:5 :: Use explicit start and end word boundaries around go. :: The start of gone fails the end test. The suffix of ago fails the start test. The separate go on line two passes both.
+1 /^go<CR> 4:1 :: Require go at the beginning of a line. :: The current match is under the cursor. Only the fourth line begins with the same letters later in the search.
+1 /go$<CR> 2:5 :: Find go at the end of a line. :: The first line ends in gone. The next line ends in the exact two letters.
+1 /^$<CR> 3:1 :: Find the next completely empty line with both line anchors. :: The start and end meet only on the empty third line. A line of spaces would not qualify.

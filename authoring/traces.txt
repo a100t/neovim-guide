@@ -1,0 +1,16 @@
+One name, two boundaries :: 14 1 w e W b :: 5 9 11 6 :: The dot is a small word. From it, e finishes name. The next capital jump reaches next, and b returns only as far as name.
+Punctuation in both directions :: 17 1 w w e ge :: 2 4 6 4 :: The arrow and double colon each form one punctuation run. The last motion goes back to the end of the single-letter b.
+Preferred columns :: 7 7 j j k h :: 2:2 3:7 2:2 2:1 :: Short xy clips the first descent. The remembered seventh column reappears on the digits. Returning to xy and stepping left sets a new preferred column.
+Sticky line endings :: 9 1 $ j h j :: 4 2:8 2:7 3:3 :: End-of-line preference follows the longer second line. Stepping left sets a numeric preference, and xyz clips it to three.
+Find, repeat, reverse :: 21 1 f= ; ; , :: 2 4 6 4 :: The first equals becomes the repeat target. Two semicolons advance twice. The comma uses the opposite direction.
+Keep the till offset :: 22 1 t, ; ; , :: 2 5 8 7 :: Each forward till stops before a delimiter. Reversing it looks left and stops on the right side of the previous comma.
+Repeat a backward search :: 26 16 ?aa<CR> n N n :: 11 6 11 6 :: The question mark establishes backward search. Uppercase N uses the opposite direction once without changing the direction of the next lowercase n.
+Cross the empty line :: 18 1 w w e b :: 2:1 3:3 3:6 3:3 :: The empty line counts as one stop for w. A second w reaches blue. After finishing blue, b returns to its own start.
+Inside nested calls :: 38 8 [( % ]) % :: 7 12 16 2 :: Locate the inner opener, match it, seek the next unmatched closer and finally match that outer pair backward.
+Walk the paragraph breaks :: 33 1 } + } { :: 3:1 4:1 6:1 3:1 :: Braces seek empty separators. Plus steps onto green. The final backward motion reaches the earlier separator again.
+Across a wrap :: 50 3 gj j k gk :: 15 2:12 15 3 :: A screen descent moves to buffer column fifteen. The short next line clips the physical descent. The upward line motion recovers column fifteen before the final screen step returns to column three.
+Jump and come back :: 44 1:7 G 0 `` $ :: 4:7 4:1 1:7 1:12 :: Zero changes the column on the bottom line. It does not replace the jump origin. The exact return restores column seven on line one.
+Through the section :: 35 1 ]] ][ ]] ][ :: 2:1 5:1 6:1 8:1 :: Alternate between left-edge openers and closers. The two indented braces inside the first block are skipped.
+Different starts :: 58 14 b b B 0 :: 12 11 7 1 :: Two small backward steps reach name and then its dot. Capital B crosses to the WORD start. Zero reaches the actual left edge.
+Look up a declaration :: 56 6:10 gd ^ w gD :: 5:7 5:3 5:7 1:5 :: The local lookup reaches size inside the braces. Caret and w walk the declaration. The file-wide lookup now reaches the global occurrence.
+The final field :: 59 1 f( w e f) :: 5 6 9 10 :: The direct find reaches the opener. The word motions traverse file. The last find reaches its closing delimiter.

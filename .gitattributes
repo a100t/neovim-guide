@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.zip binary
+*.pdf binary
+*.html linguist-generated=true
+neovim-v*.typ linguist-generated=true

@@ -1,0 +1,48 @@
+Steps and line edges
+@@ One step at a time :: left-right-motions :: Start in Normal mode. Letters act immediately. Use lowercase h and l horizontally, j and k vertically.
+> paper↵stone↵flame
+2:3 h 2:2 :: Step left one character using a letter. :: From the o of stone, left reaches t. The cursor rests on a character, not between letters.
+2:3 l 2:4 :: Step right one character using a letter. :: Lowercase L moves from o to n. It is easy to mistake this letter for the digit one.
+2:3 j 3:3 :: Go down one buffer line. :: The third column exists on both lines. Its character changes from o to a.
+2:3 k 1:3 :: Go up one buffer line. :: The line number decreases. The cursor still occupies the third column.
+1:2 2j 3:2 :: Move down two lines with one count. :: Write the count before the motion. You cross stone and land on the l of flame.
+
+@@ Counts and zero :: motion-count-multiplied :: A count tells the following motion how far or how many times to move. A leading zero has its own job.
+> abcdefghijklmnop
+1 4l 5 :: Step right four characters with a count. :: The starting a is position one. Four steps visit b, c, d and e.
+14 5h 9 :: Step left five characters with a count. :: Subtract five from fourteen. The result is column nine, the letter i.
+1 10l 11 :: Move ten characters right in one motion. :: Once the count has started, zero extends it. Ten steps end at k.
+11 0 1 :: Use one digit to reach the line start. :: Without a preceding nonzero digit, zero is itself a motion.
+2 3l~2h 3 :: Step three right and then two left. :: The first count belongs only to the first motion. From e, move back to c.
+
+@@ First character or first text :: ^ :: The physical beginning can be a blank. The first nonblank is the first character other than a space or a tab.
+> ···alpha = beta
+12 0 1 :: Return to column one with a digit. :: All three spaces belong to the line. This motion stops on the first of them.
+12 ^ 4 :: Jump to the first nonblank with the caret. :: Skip the three spaces and land on a. The word does not have to begin at column one.
+1 ^ 4 :: From the indentation, reach its right edge and the first letter. :: A first-nonblank motion can move right as well as left.
+8 _ 4 :: Use the single underscore motion on this line. :: With no count the underscore stays on the current line and seeks its first nonblank. Its operator behavior is linewise.
+12 0~2l 3 :: Touch the first column, then step two right. :: The result is the last space before alpha. A caret would go one position too far.
+
+@@ Last character or last text :: g_ :: A dollar goes to the last character, including trailing whitespace. The two-key nonblank motion ignores that padding.
+> ··size = 42···↵··ok··
+3 $ 14 :: Go to the physical end of the first line. :: The three spaces after 42 count. The cursor finishes on the third one.
+3 g_ 11 :: Go to the last nonblank of the first line. :: Press g, then underscore. The cursor lands on 2, before the three spaces.
+3 2$ 2:6 :: Reach the physical end of the following line using a count. :: Count the current line as one. A count of two advances one line before seeking the end.
+3 2g_ 2:4 :: Seek the last nonblank of the second line in one counted motion. :: The count precedes the whole two-key motion. It lands on k.
+14 g_ 11 :: Move from trailing blanks to the last text. :: The same command can travel backward when the starting position is already in the padding.
+
+@@ Choosing a column :: bar :: The vertical bar takes a one-based screen column. On these plain ASCII lines every character uses one cell.
+> name = total + fee
+14 | 1 :: Use a bare vertical bar to reach the left edge. :: With no count the destination is the first column. The bar is a literal Normal-mode key.
+2 6| 6 :: Address the equals sign by its column. :: Count the blank after name. The equals sign occupies column six.
+2 8| 8 :: Jump by column to the t of total. :: An absolute column ignores how far away you started.
+1 8l 9 :: Move eight relative steps to the right. :: Eight steps from column one reach column nine. Compare that with asking for column eight.
+9 25| 18 :: Request column 25 even though the text ends sooner. :: With virtual editing off, the last character is the furthest available stop. Here that is the final e.
+
+@@ What crosses a newline? :: 'whichwrap' :: With the default whichwrap=b,s, Space and Backspace may cross line boundaries. Lowercase l and h stop at them.
+> red↵blue↵gold
+3 l 3 :: Try a letter step right at the end of red. :: There is no further character on that line. The position stays put.
+3 <Space> 2:1 :: Cross to the next line with one whitespace key. :: Space can wrap under this default. The first b is immediately across the line boundary.
+2:1 h 2:1 :: Try stepping left with a letter at the start of blue. :: The left boundary blocks this letter motion. It does not visit the d above.
+2:1 <BS> 3 :: Cross to the preceding line with Backspace. :: Normal-mode Backspace can reach the previous line's last character without deleting it.
+2:3 3<Space> 3:2 :: Move right three times using counted Space. :: From u, the intermediate stops are e and g. The third move reaches o.

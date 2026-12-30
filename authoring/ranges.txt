@@ -1,0 +1,24 @@
+2 2 3l :: bcd :: Forward l excludes its landing. From b, three steps reach e. Only b through d enter the register.
+2 5 3h :: bcd :: A backward exclusive motion includes the lower endpoint and excludes the original higher one. From e back to b, the same three letters are copied.
+3 8 0 :: ···alph :: The motion reaches column one. The starting a at column eight is outside the backward range.
+3 8 ^ :: alph :: The lower edge is the first letter at four. The leading spaces are excluded.
+4 9 $ :: ·42··· :: Dollar includes the physical last character, so all three trailing spaces are copied.
+4 9 g_ :: ·42 :: The last nonblank is still included. The three trailing blanks stay outside the range.
+13 1 w :: one· :: A forward word start is exclusive. The intervening space belongs to the range before the next start.
+13 1 e :: one :: The word end is inclusive. The e is copied but the following space is not.
+14 1 W :: user.name· :: The dot lies inside a WORD. The space before next is included because the first letter of next is excluded.
+14 1 E :: user.name :: The uppercase end motion includes the last e of name, then stops before the space.
+19 1 f, :: red, :: Forward find includes the target comma. Inspect the last copied character.
+19 1 t, :: red :: Forward till lands one place earlier and includes the d. The comma stays outside.
+19 8 F, :: ,·bl :: The backward find reaches the comma. The starting u is excluded from the high end.
+19 8 T, :: ·bl :: Backward till stops on the space after the comma. The initial u is again outside the range.
+20 1 3f: :: a:b:c: :: The third match itself is copied. The count selects an occurrence rather than a column.
+20 1 3t: :: a:b:c :: Till drops just the last delimiter from this range. Internal colons remain.
+37 5 % :: (a,·b[2]) :: Matching an opener is inclusive. Both outer delimiters belong to the copied span.
+37 10 % :: [2] :: Starting directly on the inner opener restricts the match to the index expression.
+1 2:3 j :: stone↵flame↵ :: Plain vertical j makes a linewise range. Both the starting and destination lines are included, ending in a newline.
+1 2:3 k :: paper↵stone↵ :: Upward linewise motion takes both lines in buffer order. The text does not arrive reversed.
+8 6 _ :: ··alpha↵ :: A single underscore covers one entire line. It reaches its first nonblank as a cursor motion, but an operator treats it as linewise.
+8 6 2_ :: ··alpha↵····beta↵ :: The count includes the starting line. The range spans two complete lines, indentation included.
+8 6 + :: ··alpha↵····beta↵ :: Plus goes down one line. Its linewise range also covers two lines because the starting line participates.
+5 2 6| :: ame· :: The destination is the equals sign in column six. The forward column motion excludes that cell.

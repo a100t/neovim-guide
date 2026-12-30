@@ -1,0 +1,48 @@
+Finding a character
+@@ On it or beside it :: f :: Character searches take a literal second key. They operate on this buffer line and need no Enter.
+> red, blue, gold
+1 f, 4 :: Find the next comma and land on it. :: Lowercase f scans right. The comma is the target argument, even though it can be a command on its own.
+1 t, 3 :: Stop immediately before the next comma. :: The target is still the comma. The landing is one character to its left, on d.
+15 F, 10 :: Find the nearest comma to the left and land on it. :: Uppercase F reverses the scan. The first comma encountered is the one after blue.
+15 T, 11 :: Approach the preceding comma from the right but stop beside it. :: The stop is the space just after the comma. Till motions do not skip whitespace at the landing.
+1 2f, 10 :: Find the second comma to the right. :: Count occurrences of the target, ignoring the number of intervening characters.
+
+@@ Count the target :: t :: The count goes before f, F, t or T. Count matching characters first, then apply the one-character offset for a till motion.
+> a:b:c:d:e
+1 3f: 6 :: Land on the third colon to the right. :: The colons visited are in columns two, four and six.
+1 3t: 5 :: Stop just before the third colon to the right. :: Select the same colon, then step back one position onto c.
+9 2F: 6 :: Land on the second colon to the left. :: From e, count backward across columns eight and six.
+9 2T: 7 :: Stop immediately after the second colon to the left. :: The selected colon is in column six. T leaves you on d in column seven.
+2 f: 4 :: Find a colon to the right when already on one. :: The character under the cursor is excluded from the scan. The next colon is at four.
+
+@@ Repeat a find :: ; :: Semicolon repeats the last character search in its original direction. Comma repeats the same search in the opposite direction.
+> a=b=c=d=e
+1 f=⇒; 4 :: Repeat the prepared find once in the original direction. :: The setup found the first equals sign. A semicolon reaches the second without retyping the target.
+1 f=⇒2; 6 :: Repeat the prepared find two more times with a count. :: The starting match is already consumed. Further matches are at four and six.
+1 3f=⇒, 4 :: Reverse the prepared rightward find once. :: The setup ends at six. The preceding equals sign is at four.
+9 F=⇒; 6 :: Repeat the prepared leftward find. :: Same direction now means left because the remembered command was uppercase F.
+9 3F=⇒, 6 :: Reverse a leftward find. :: The setup landed at four. The reverse repeat goes right to six.
+
+@@ Repeat a till :: cpo-; :: A repeated till keeps the one-character offset. The default repeat behavior skips the match that would leave the cursor where it is.
+> aa,bb,cc,dd
+1 t,⇒; 5 :: Repeat the previous forward till once. :: The previous landing was the second a. The next useful comma is after bb, so the new landing is the second b.
+1 t,⇒;~; 8 :: Repeat the forward till with two separate semicolons. :: Each single repeat skips the adjacent delimiter. The extra destinations are the last b and the last c. On this build a counted 2; includes the adjacent comma in its count and stops at b.
+11 T,⇒; 7 :: Repeat the previous backward till once. :: The next earlier comma is after bb. Stay just to its right on the first c.
+1 2t,⇒, 4 :: Reverse the till after its second forward match. :: The reversed motion behaves like T on the earlier comma. It stops on the first b.
+11 2T,⇒, 8 :: Reverse a backward till from the first c. :: The earlier search direction was leftward. Reversing it targets the following comma but stops on the last c.
+
+@@ A literal target :: F :: Once a find or till is waiting, the next character is data. A digit, letter or punctuation mark can be the target.
+> x1 + x2 + x3
+1 f2 7 :: Find the digit two to the right. :: The digit follows f, so it is the target. A count would have preceded f.
+1 2fx 11 :: Find the second later lowercase x. :: The starting x does not count. The next two occurrences are at six and eleven.
+12 F+ 9 :: Find the nearest plus sign to the left. :: The plus is taken literally. It cannot start a vertical motion while F awaits its argument.
+1 f<Space> 3 :: Land on the next literal space with a character find. :: Press f and then the space bar. The angle-bracket spelling is for written answers.
+12 2T+ 5 :: Stop after the second plus to the left. :: The second plus is at four. Backward till leaves the cursor on the blank at five.
+
+@@ Limits of a line search :: T :: A character search never spills into another buffer line. A missing target or an adjacent till can leave you at the same position for different reasons.
+> cat:dog↵fox:owl
+1 fx 1 :: Try finding lowercase x to the right on the first line. :: The x is on the next line. A line-local search cannot reach it, so no movement occurs.
+3 t: 3 :: Try stopping before the adjacent colon. :: The requested landing is already the t. Here the delimiter exists even though the cursor stays put.
+3 f: 4 :: Land on that same adjacent colon. :: The direct find includes the target position itself.
+5 T: 5 :: Stop just after the colon immediately to the left. :: The starting d already occupies the requested position.
+2:7 F: 2:4 :: Search the second line leftward for a colon. :: Uppercase F lands on the colon in fox:owl, independent of the first line's punctuation.

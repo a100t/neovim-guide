@@ -1,0 +1,48 @@
+Lines and columns
+@@ The preferred column :: up-down-motions :: A short line can hide your preferred column. Vertical motion can recover it on a longer line.
+> abcdefghi↵xy↵123456789↵z↵ABCDEFGHI
+7 j 2:2 :: Go down one line from column seven. :: Only two positions exist on xy. The cursor reaches y while Neovim remembers seven.
+7 2j 3:7 :: Go down two lines from column seven. :: A count chooses the target line before the column is fitted to it. The digit 7 is available there.
+7 j~j 3:7 :: Take two separate downward steps. :: The first stop is y. The second line change restores the preferred column, reaching 7.
+7 j~h~j 3:1 :: Go down, step one left, then descend. :: The horizontal step from y to x resets the preference to column one. The next line therefore starts at 1.
+5:8 k~k 3:8 :: Climb two single steps through a one-letter line. :: Moving up through z temporarily clips the column. On the longer line it returns to eight.
+
+@@ First text on another line :: + :: Plus and minus count lines away. Underscore includes the starting line in its count.
+> ··alpha↵····beta↵·gamma↵··delta
+6 + 2:5 :: Use the plus key to reach the next line's first text. :: The first nonblank on line two is b. The original column six is irrelevant.
+3:5 - 2:5 :: Use the minus key to reach the previous line's first text. :: The destination is again b, this time approached from below.
+6 2+ 3:2 :: Go down two lines and seek first text with plus. :: Two lines away is gamma, whose first letter is in column two.
+6 2_ 2:5 :: Count two lines including this one and seek first text. :: The first line counts as one. Underscore advances only one line for this count.
+4:4 3- 3 :: Climb three lines to the first nonblank. :: Three minus steps from line four reach the a on line one.
+
+@@ End columns that follow you :: $ :: Dollar requests the end even on later vertical moves. A numeric column or a horizontal step cancels that preference.
+> abcd↵12345678↵xyz↵abcdef
+2 $~j 2:8 :: Seek the end and then move down. :: The destination follows the longer line all the way to 8. The previous line ended at column four.
+2 4|~j 2:4 :: Address column four exactly and then descend. :: The first stop is also d, but a numeric column keeps four. The two routes diverge on the next line.
+2 $~2j 3:3 :: Seek the end, then go down two lines. :: The end preference follows the short line to z.
+2 $~h~j 2:3 :: Visit the end, step left, then descend. :: The step left requests a concrete column, three. The longer line therefore lands at 3.
+4:2 $~2k 2:8 :: Seek the last character, then move up two lines. :: The end preference also works upward. The long line ends at digit 8.
+
+@@ Line addresses :: G :: Bare gg goes to the top and bare G to the bottom. A count on either names a line, even if that line is behind you.
+> north↵west↵east↵south↵port
+3:1 gg 1 :: Go to the first line with a doubled lowercase key. :: The two letters form one motion. No Enter is required.
+3:1 G 5:1 :: Go to the last line with one uppercase key. :: The bottom of this five-line buffer is port.
+5:1 2G 2:1 :: Address line two with uppercase G. :: A prefix of two means absolute line two. It does not mean move down two lines.
+4:1 3gg 3:1 :: Address line three with the doubled lowercase motion. :: A count overrides the usual top-of-file destination. The target is east.
+1 99G 5:1 :: Request line 99 with uppercase G. :: A line number beyond the buffer is clipped to its last existing line.
+
+@@ Percent through a file :: N% :: A count before percent selects a file percentage. Multiply the line count by that fraction and round up.
+> one↵two↵three↵four↵five↵six↵seven
+7:1 1% 1 :: Go to one percent of this seven-line file. :: A positive fraction below one line rounds up to line one.
+1 25% 2:1 :: Go to the quarter point using percent. :: One quarter of seven is 1.75. Round upward to two.
+1 50% 4:1 :: Go halfway through the file by percentage. :: Half of seven is 3.5. The target is line four.
+1 75% 6:1 :: Jump to three quarters of the file. :: A result of 5.25 rounds up to six, rather than to the nearest line.
+1 100% 7:1 :: Use a percentage to reach the final line. :: The entire file corresponds to its last line. A bare percent has a completely different job.
+
+@@ Keep or reset the column :: 'startofline' :: These checks use Neovim's stock nostartofline setting. Older builds or a changed option can send jumps to the first nonblank instead.
+> ···abcde↵·1234567↵···XYZ12↵··345678
+1:6 G 4:6 :: Jump to the last line from column six. :: The installed default preserves column six. The first nonblank on that line would be column three.
+4:6 gg 6 :: Jump to the first line with the doubled key. :: The same preference carries upward, landing on c rather than a.
+1:6 2G 2:6 :: Address the second line using uppercase G. :: The line changes but the column still fits. This reaches digit 5.
+1:6 2G~^ 2:2 :: Jump to line two, then explicitly seek its first nonblank. :: The caret makes the final column independent of the starting column.
+1:6 G~0 4:1 :: Jump to the bottom and force the physical line start. :: The final zero reaches the indentation, before the first digit.

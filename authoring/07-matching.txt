@@ -1,0 +1,48 @@
+Matching and nesting
+@@ Match a pair :: % :: Bare percent follows a matching delimiter. When you are before a delimiter, Neovim first scans forward on the current line for a matchable item.
+> call(a, b[2]) end
+5 % 13 :: Match the opening parenthesis. :: The brackets inside the call are balanced. The matching outer parenthesis is at thirteen.
+13 % 5 :: Match the closing parenthesis. :: A closer sends the search backward to its opener.
+10 % 12 :: Match the open square bracket. :: Only the bracketed index is crossed. The enclosing parentheses belong to another pair.
+1 % 13 :: From c, use matching to reach the far side of the call. :: The first eligible character ahead is the left parenthesis. Percent continues to its partner rather than stopping at the opener.
+6 % 12 :: From a, match the first available delimiter ahead. :: Looking right finds the square bracket first. This is not an instruction to locate the enclosing parenthesis.
+
+@@ Unmatched parentheses :: [( :: The bracket-prefix motions find an enclosing boundary in a chosen direction. Starting inside nested pairs, use a count for the next outer layer.
+> f(a, g(x, y), z)
+8 [( 7 :: Seek the previous unmatched opening parenthesis. :: From x, the nearest still-open call is g. Its left parenthesis is directly before x.
+8 ]) 12 :: Seek the next unmatched closing parenthesis. :: The first enclosing call ends just after y.
+8 2[( 2 :: Move outward two levels to the left. :: First reach the opener of g, then the opener of f. Put the count before both keys.
+8 2]) 16 :: Move outward two levels to the right. :: Pass the inner closing parenthesis to reach the outer one after z.
+8 [(~% 12 :: Find the enclosing opener and match it. :: First locate the edge of the inner call. Matching that actual opener yields its own closing parenthesis.
+
+@@ Enclosing curly braces :: [{ :: Bracket plus brace finds an unmatched brace across lines. These motions follow nesting even when braces are indented.
+> root {↵··if {↵····work↵··}↵}
+3:6 [{ 2:6 :: Find the nearest enclosing opening brace. :: The brace on the if line is open at the cursor. Its indentation does not disqualify it.
+3:6 ]} 4:3 :: Find the nearest enclosing closing brace. :: The first closer beyond work ends the inner body.
+3:6 2[{ 6 :: Reach the outer opening brace with a count. :: The second unmatched opener belongs to root.
+3:6 2]} 5:1 :: Reach the outer closing brace with a count. :: The outermost body ends on the final line.
+2:6 % 4:3 :: Match this specific opening brace. :: Unlike a section jump, percent follows the partner of the brace under the cursor.
+
+@@ Delimiters or file percentage :: N% :: A count changes the meaning of percent completely. It does not ask for a deeper matching pair.
+> (top↵··(inner)↵··data↵)↵tail
+1 % 4:1 :: Match the outer opener without a count. :: The pair on the second line balances internally. The first opener matches line four.
+1 50% 3:1 :: Request the file's halfway point. :: Five lines times one half rounds up to line three. The delimiter under the cursor does not participate.
+1 100% 5:1 :: Request the entire file percentage. :: This reaches tail, one line beyond the closing delimiter.
+2:3 % 2:9 :: Match just the inner opener. :: This pair opens and closes on the same line. Its partner follows inner.
+3:3 [( 1 :: Find the unmatched parenthesis to the left across lines. :: The complete inner pair is passed over. Only the outer opener encloses data.
+
+@@ C-style comments :: [star :: The built-in comment-boundary motions use slash-star and star-slash delimiters. The example is plain buffer text with no syntax plugin.
+> a /* note */ z↵b /* more */ y
+6 [* 3 :: From inside note, find the earlier comment opening using star. :: The cursor lands on the slash of the opening pair.
+6 ]* 12 :: Find the next comment ending using star. :: The matching boundary ends at the slash of the closing pair.
+2:7 [/ 2:3 :: Use the slash spelling to reach this comment's beginning. :: A left square bracket followed by slash is an alternate spelling of the backward comment motion.
+2:7 ]/ 2:12 :: Use the slash spelling to reach this comment's end. :: The forward spelling finds the closing pair on the second line.
+3 % 12 :: Match the opening slash-star under the cursor. :: Percent recognizes the built-in comment delimiters even without a filetype-specific matching plugin.
+
+@@ Conditional directives :: ]# :: The default matcher recognizes C-style conditional directives. A hash in ordinary text is not such a directive.
+> #if X↵yes↵#else↵no↵#endif
+1 % 3:1 :: Match the initial conditional directive. :: From the opening condition, percent reaches the alternative directive.
+3:1 % 5:1 :: Match forward from the alternative. :: The next directive at this level ends the conditional.
+5:1 % 1 :: Match the ending directive back to the start. :: Percent returns to the opening condition rather than the alternative.
+2:1 [# 1 :: Find the unmatched earlier directive from yes. :: The backward bracket-hash motion finds the boundary introducing this branch.
+4:1 ]# 5:1 :: Find the following directive boundary from no. :: The next unmatched conditional boundary is the ending directive.
